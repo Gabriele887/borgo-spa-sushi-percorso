@@ -4,26 +4,61 @@
   <meta charset="utf-8" />
   <title>Reindirizzamento a WhatsApp…</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Fallback di emergenza se JS è bloccato -->
+  <!-- Se JS è disattivato -->
   <noscript>
     <meta http-equiv="refresh" content="0;url=https://api.whatsapp.com/send?phone=393514244519&text=salve%20ho%20visto%20un%20pacchetto%20con%20percorso%20benessere%20e%20sushi%20servito%20in%20spa%20potrei%20avere%20maggiori%20informazioni%3F">
   </noscript>
   <style>
-    :root { --bg:#0b0f14; --card:#131923; --border:#223049; --text:#e6e8eb; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; min-height:100dvh; display:grid; place-items:center; }
-    .card { width:min(560px,92vw); background:var(--card); border:1px solid var(--border); border-radius:16px; padding:28px 22px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.35); }
-    .logo { width:72px; height:72px; margin:0 auto 14px; display:block; }
-    h1 { font-size:1.15rem; margin:0 0 8px; }
-    p { margin:0 0 10px; opacity:.85; line-height:1.45; }
-    a.btn { display:inline-block; padding:12px 18px; border-radius:999px; text-decoration:none; font-weight:700; background:#25D366; color:#04120A; border:1px solid #2a7a4b; }
-    .muted { opacity:.6; font-size:.9rem; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0b0f14;color:#e6e8eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    .card{width:min(560px,92vw);background:#131923;border:1px solid #223049;border-radius:16px;padding:26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .logo{width:72px;height:72px;margin:0 auto 14px;display:block}
+    a.btn{display:inline-block;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:700;background:#25D366;color:#04120A;border:1px solid #2a7a4b}
+    p{opacity:.85}
+    code{font-family:ui-monospace,Menlo,Consolas,monospace}
   </style>
 </head>
 <body>
   <div class="card">
-    <!-- Logo WhatsApp (SVG inline) -->
+    <!-- Logo WhatsApp -->
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
       <circle cx="16" cy="16" r="16" fill="#25D366"></circle>
-      <path d="M24.7 7.3A11 11 0 0 0 6.2 22.8L5 27l4.4-1.2A11 11 0 0 0 24.7 7.3Zm-8.7 17a9.3 9.3 0 0 1-4.7-1.3l-.3-.2-2.8.8.8-2
+      <path d="M24.7 7.3A11 11 0 0 0 6.2 22.8L5 27l4.4-1.2A11 11 0 0 0 24.7 7.3Zm-8.7 17a9.3 9.3 0 0 1-4.7-1.3l-.3-.2-2.8.8.8-2.8-.2-.3a9.4 9.4 0 1 1 7.2 3.8Zm5.3-6.9c-.3-.1-1.8-.9-2.1-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1s-1.1-.4-2-1.2a7.3 7.3 0 0 1-1.4-1.7c-.2-.3 0-.5.1-.6l.3-.3.2-.3c.1-.2.1-.4 0-.6-.1-.2-.7-1.8-1-2.4-.3-.6-.5-.5-.7-.5H11c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1 2.9 1.1 3.1c.1.2 2 3 4.9 4.2.7.3 1.2.5 1.6.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.1-.5-.2Z" fill="#fff"></path>
+    </svg>
+
+    <h1>Ti stiamo reindirizzando su WhatsApp…</h1>
+    <p id="status">Se non parte, usa il pulsante qui sotto.</p>
+    <p><a id="cta" class="btn" href="#">Apri WhatsApp</a></p>
+    <p style="opacity:.6">Messaggio: <code>salve ho visto un pacchetto con percorso benessere e sushi servito in spa potrei avere maggiori informazioni?</code></p>
+  </div>
+
+  <script>
+    // Config
+    const PHONE = "393514244519";
+    const TEXT  = "salve ho visto un pacchetto con percorso benessere e sushi servito in spa potrei avere maggiori informazioni?";
+    const enc   = encodeURIComponent(TEXT);
+
+    // Link
+    const URL_API = `https://api.whatsapp.com/send?phone=${PHONE}&text=${enc}`;
+    const URL_WA  = `https://wa.me/${PHONE}?text=${enc}`;
+    const URL_NATIVE = `whatsapp://send?phone=${PHONE}&text=${enc}`;
+    const isMobile = /Android|iPhone|iPad|iPod|Windows Phone|Mobi/i.test(navigator.userAgent);
+
+    // Fallback button
+    const cta = document.getElementById("cta");
+    const status = document.getElementById("status");
+    cta.href = URL_API;
+
+    // Tentativi in sequenza (robusto su mobile/desktop)
+    setTimeout(() => { if (isMobile) { try{ location.assign(URL_NATIVE); }catch(e){} } }, 50);
+    setTimeout(() => { try{ location.replace(URL_API); }catch(e){} }, 200);
+    setTimeout(() => { try{ location.href = URL_WA; }catch(e){} }, 600);
+    setTimeout(() => {
+      // ultimo tentativo: click programmato sul bottone
+      const a = document.createElement("a");
+      a.href = URL_API; a.target = "_self"; a.rel = "nofollow";
+      document.body.appendChild(a); a.click(); a.remove();
+      status.textContent = "Se non si apre, tocca “Apri WhatsApp”.";
+    }, 1200);
+  </script>
+</body>
+</html>
